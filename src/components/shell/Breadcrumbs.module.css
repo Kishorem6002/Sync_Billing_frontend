@@ -1,0 +1,54 @@
+/* Official breadcrumb (audit section 9): 14px ink-500, gap 8px, chevrons, hover brand-700,
+   current page 600 ink-900. Long trails truncate instead of widening the header. */
+
+.root {
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.item:last-child {
+  overflow: hidden;
+}
+
+.sep {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--ink-400);
+}
+
+.link {
+  color: var(--text-muted);
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+}
+
+.link:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.current {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--ink-900);
+}

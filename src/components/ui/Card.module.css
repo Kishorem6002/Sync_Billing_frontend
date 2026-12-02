@@ -1,0 +1,113 @@
+/* Official card: surface, radius 28px, padding 24px, ring plus shadow-xs (README 8.2). */
+
+.card {
+  min-width: 0;
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+  box-shadow: var(--ring), var(--shadow-xs);
+}
+
+.padded {
+  padding: var(--space-6);
+}
+
+/* Interactive cards lift 2px and take shadow-float on hover (200ms). */
+.interactive:hover,
+.interactive:focus-within {
+  box-shadow: var(--ring), var(--shadow-float);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .interactive {
+    transition:
+      translate var(--duration-base),
+      box-shadow var(--duration-base);
+  }
+  .interactive:hover {
+    translate: 0 -2px;
+  }
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-5) var(--space-6) 0;
+}
+
+.headerText {
+  min-width: 0;
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-900);
+}
+
+.description {
+  margin-top: var(--space-1);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-500);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.body {
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
+/* Official settings-card footer: ink-50 band holding the save action. */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: 0.875rem var(--space-6);
+  border-top: 1px solid var(--ink-100);
+  border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+  background: var(--ink-50);
+  font-size: 0.8125rem;
+  color: var(--ink-600);
+}
+
+/* Official danger card: ring in danger at 35%, footer at danger 6%. */
+.danger {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.danger .footer {
+  border-top-color: color-mix(in srgb, var(--danger) 20%, transparent);
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
+}
+
+@media (max-width: 639px) {
+  .padded {
+    padding: var(--space-5);
+  }
+  .header {
+    padding: var(--space-5) var(--space-5) 0;
+  }
+  .body {
+    padding: var(--space-4) var(--space-5) var(--space-5);
+  }
+  .footer {
+    padding-inline: var(--space-5);
+  }
+}
+
+@media (forced-colors: active) {
+  .card {
+    border: 1px solid CanvasText;
+  }
+}

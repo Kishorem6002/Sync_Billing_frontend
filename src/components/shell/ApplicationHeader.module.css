@@ -1,0 +1,79 @@
+/* Official navbar (audit section 9): sticky, 12px inset, 64px, radius 14px, surface 95% with
+   16px backdrop blur and a ring; shadow xs at rest, float once the page scrolls. */
+
+.wrap {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-sticky);
+  padding: var(--space-3) var(--space-3) 0;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--topbar-height);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+  border-radius: var(--radius-bar);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--ring), var(--shadow-xs);
+  transition: box-shadow var(--duration-base) var(--ease-smooth);
+}
+
+.scrolled {
+  box-shadow: var(--ring), var(--shadow-float);
+}
+
+/* The sheet trigger exists only where the sidebar is hidden (below 900px). */
+.menuButton {
+  margin-left: calc(-1 * var(--space-2));
+}
+
+@media (min-width: 900px) {
+  .menuButton {
+    display: none;
+  }
+}
+
+.crumbs {
+  flex: 1;
+  min-width: 0;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.account {
+  border-radius: var(--radius-full);
+}
+
+.accountName {
+  display: block;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.accountNote {
+  display: block;
+  max-width: 15rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 639px) {
+  .wrap {
+    padding: var(--space-2) var(--space-2) 0;
+  }
+  .bar {
+    padding-left: var(--space-3);
+  }
+}
+
+@media (forced-colors: active) {
+  .bar {
+    border: 1px solid CanvasText;
+  }
+}

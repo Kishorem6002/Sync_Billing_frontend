@@ -1,0 +1,103 @@
+/*
+ * Sync Billing token layer. Builds on the official tokens in tokens.css and never changes them.
+ *
+ * 1. Scales the official system describes in prose but does not name as variables
+ *    (4px spacing, control heights, layers, durations).
+ * 2. Semantic aliases components use, so intent is readable at the call site.
+ * 3. Accessibility overrides (approved decision 3, 2026-12-01). Each one is a component-level
+ *    substitute for an official pairing that fails WCAG 2.2 AA, measured in
+ *    docs/EFIQ_DESIGN_SYSTEM_AUDIT.md section 12. They use only official values or mixes of
+ *    official tokens. Remove each one when the design-system owner ships an official fix.
+ *
+ * Breakpoints (CSS variables cannot be used in media queries, so they are literal px values
+ * in every module; the same list is exported from src/lib/breakpoints.ts):
+ *   sm 640px, md 760px, lg 900px, xl 1024px, 2xl 1100px.
+ */
+
+:root {
+  /* Spacing: official 4px scale. */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+
+  --radius-full: 9999px;
+
+  /* Control heights: official button sizes sm/md/lg, input 48px, toolbar input 36px. */
+  --control-sm: 2.5rem;
+  --control-md: 2.75rem;
+  --control-lg: 3rem;
+  --input-height: 3rem;
+  --input-height-compact: 2.25rem;
+
+  /* Layout. */
+  --container-max: 80rem;
+  --sidebar-width: 15rem;
+  --sidebar-collapsed-width: 4.5rem;
+  --topbar-height: 4rem;
+
+  /* Layers. */
+  --layer-dropdown: 30;
+  --layer-sticky: 40;
+  --layer-tooltip: 50;
+  --layer-dialog: 60;
+  --layer-toast: 70;
+
+  /* Durations (official values). */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-menu: 180ms;
+  --duration-fade: 280ms;
+  --duration-fill: 700ms;
+
+  /* Semantic aliases. */
+  --page-bg: var(--ink-25);
+  --text-heading: var(--ink-900);
+  --text-body: var(--ink-700);
+  --text-secondary: var(--ink-600);
+  --text-muted: var(--ink-500);
+  --text-link: var(--brand-700);
+  --divider: var(--ink-100);
+  --hairline: var(--ink-200);
+  --focus-ring-color: var(--brand-500);
+  --scrim: color-mix(in srgb, var(--ink-950) 40%, transparent);
+
+  /* ---- Accessibility overrides (audit section 12.2) ---- */
+
+  /* Official warning text on its 12% tint is 2.65:1. Use ink-800, as the official .alert.warning does: 13.06:1. */
+  --a11y-text-warning: var(--ink-800);
+  /* Official danger text is 3.61:1 on its tint and 4.13:1 on surface. #c2362c is the official
+     btn-danger hover value: 4.75:1 on tint, 5.44:1 on surface. */
+  --a11y-text-danger: #c2362c;
+  /* Official ink-200 control ring is 1.38:1 (WCAG 1.4.11 needs 3:1). ink-400: 3.06:1. */
+  --a11y-control-ring: var(--ink-400);
+  /* Official ink-400 placeholder is 3.06:1. ink-500: 5.49:1. */
+  --a11y-placeholder: var(--ink-500);
+  /* Official btn-danger is white on #e0453a, 4.13:1. White on #c2362c: 5.44:1. */
+  --a11y-danger-fill: #c2362c;
+  /* Brand button: official values in light (white on brand-600 is 7.02:1). */
+  --a11y-brand-fill: var(--brand-600);
+  --a11y-brand-fill-hover: var(--brand-700);
+}
+
+[data-theme="dark"] {
+  --scrim: rgb(0 0 0 / 0.55);
+
+  /* Official warning text on its dark tint already passes: 5.29:1. */
+  --a11y-text-warning: var(--warning);
+  /* Official danger is 4.45:1 on dark surface and 4.08:1 on its tint. Mixed 85% with ink-900:
+     5.29:1 on surface, 4.85:1 on tint. */
+  --a11y-text-danger: color-mix(in srgb, var(--danger) 85%, var(--ink-900));
+  /* Dark ink-400 ring: 3.55:1. */
+  /* White on dark brand-600 (#6366f1) is 4.47:1. #4f46e5 is the official dark brand-button
+     hover value: 6.29:1. Hover uses the official light brand-600: 7.02:1. */
+  --a11y-brand-fill: #4f46e5;
+  --a11y-brand-fill-hover: #4338ea;
+}

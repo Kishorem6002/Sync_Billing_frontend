@@ -1,0 +1,96 @@
+/* Official app tile and icon badge (README 8.4, live .app-tile / .badge-icon). */
+
+.appTile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--app);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.appTile > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.appTile.sm {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+}
+
+.appTile.sm > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Sidebar link size (22px, no shadow). */
+.appTile.xs {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 0.375rem;
+  box-shadow: none;
+}
+
+.appTile.xs > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.iconBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+
+.iconBadge > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Neutral tone, from the official command-palette icon chip. */
+.iconBadge.neutral {
+  background: var(--ink-50);
+  color: var(--ink-600);
+  box-shadow: inset 0 0 0 1px var(--ink-200);
+}
+
+.iconBadge.sm {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+}
+
+.iconBadge.sm > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.iconBadge.lg {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-lg);
+}
+
+.iconBadge.lg > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+@media (forced-colors: active) {
+  .appTile,
+  .iconBadge {
+    border: 1px solid CanvasText;
+  }
+}

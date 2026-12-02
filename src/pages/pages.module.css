@@ -1,0 +1,455 @@
+/* Layout helpers shared by the application screens. Spacing and widths only; every visual
+   treatment comes from the components. */
+
+/* Stat row: 4 across from 1100px, 2 from 640px, 1 below (blueprint 5.7). */
+.stats {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Two cards side by side from 900px (attention + health). */
+.split {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .splitEven {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Detail page: main 2/3, side 1/3 from 1100px (blueprint 5.11). */
+.detail {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .detail {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.column {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* Table toolbar fields. */
+.toolbarField {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.toolbarLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.search {
+  width: min(18rem, 100%);
+}
+
+.dateInput {
+  width: 10.5rem;
+}
+
+.grow {
+  flex: 1;
+}
+
+/* Attention list rows. */
+.attention {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attention li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--ink-100);
+  font-size: 0.875rem;
+}
+
+.attention li:last-child {
+  border-bottom: 0;
+}
+
+.okLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  color: var(--success-strong);
+}
+
+.okLine svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Cells */
+.cellStack {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.cellMeta {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.strong {
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.link {
+  font-weight: 600;
+  color: var(--text-link);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.struck {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Totals block under the line items (blueprint 5.11). */
+.totals {
+  display: grid;
+  gap: var(--space-2);
+  width: min(22rem, 100%);
+  margin: 0 0 0 auto;
+  font-size: 0.875rem;
+}
+
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.totals dt {
+  color: var(--text-muted);
+}
+
+.totals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-700);
+}
+
+.grandTotal {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--ink-200);
+}
+
+.grandTotal dt,
+.grandTotal dd {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+/* Document number heading (mono 24px / 600). */
+.docNumber {
+  font-family: var(--mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.metaLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.address {
+  font-style: normal;
+  line-height: 1.6;
+}
+
+/* Activity feed (official): ink-200 thread, round icon badges, 12px timestamps. */
+.feed {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feedItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+}
+
+.feedItem:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 2rem;
+  bottom: 0;
+  left: calc(1rem - 0.5px);
+  width: 1px;
+  background: var(--ink-200);
+}
+
+.feedIcon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--ink-100);
+  color: var(--ink-700);
+}
+
+.feedIcon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.feedText {
+  min-width: 0;
+  padding-top: 0.3rem;
+  font-size: 0.875rem;
+  color: var(--ink-700);
+}
+
+.feedTime {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.bubble {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 12px;
+  background: var(--ink-50);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  color: var(--ink-700);
+}
+
+.pre {
+  max-height: 20rem;
+  margin: 0;
+  overflow: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--ink-50);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink-800);
+}
+
+/* Form layout */
+.formGrid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .formGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .span2 {
+    grid-column: 1 / -1;
+  }
+}
+
+.lineItem {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--ink-50);
+  box-shadow: inset 0 0 0 1px var(--ink-100);
+}
+
+.lineItemHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+@media (min-width: 900px) {
+  .lineItemGrid {
+    grid-template-columns: 2fr 2fr 1fr 1fr 1fr;
+  }
+}
+
+/* Usage bar (series): ink-100 track, ink-700 fill, warning over 90%. */
+.usage {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 8rem;
+}
+
+.usageTrack {
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--ink-100);
+}
+
+.usageFill {
+  height: 100%;
+  background: var(--ink-700);
+}
+
+.usageWarn {
+  background: var(--warning);
+}
+
+.secret {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--ink-50);
+  box-shadow: inset 0 0 0 1px var(--ink-200);
+}
+
+.secretValue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  color: var(--ink-900);
+}
+
+.pdfFrame {
+  display: block;
+  width: 100%;
+  height: min(75vh, 60rem);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--ink-50);
+}
+
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--ink-100);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-800);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Phone row cards for the invoice list (< 640px). */
+.rowCards {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .rowCards {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rowCards li {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--ink-100);
+  }
+  .tableWide {
+    display: none;
+  }
+}
+
+.rowCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* Figures from the previous request, shown dimmed while a newer request is in flight. */
+.stale {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stale {
+    transition: opacity 150ms ease;
+  }
+}
+
+.updating {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}

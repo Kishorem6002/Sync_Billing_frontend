@@ -1,0 +1,26 @@
+/* Official skeleton: ink-100 blocks with the real content's radii; shimmer comes from the
+   global .motion-shimmer class and stops under reduced motion. */
+
+.skel {
+  display: block;
+  width: var(--w, 100%);
+  height: var(--h, 1rem);
+  border-radius: var(--r, var(--radius-sm));
+  background-color: var(--ink-100);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.lines > .skel:last-child:not(:first-child) {
+  --w: 60%;
+}
+
+@media (forced-colors: active) {
+  .skel {
+    border: 1px solid GrayText;
+  }
+}

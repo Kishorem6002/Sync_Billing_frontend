@@ -1,0 +1,161 @@
+/* Official dialog (live .dialog): 416px (wide 512px), padding 28px, radius 28px, ring plus
+   shadow-lg, title 20px / 600, body ink-600, actions right aligned. Scrim ink-950 40% (dark: black 55%). */
+
+.dialog {
+  width: min(26rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+  color: var(--ink-700);
+  box-shadow: var(--ring), var(--shadow-lg);
+  overflow: hidden;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 180ms var(--ease-smooth),
+      transform 180ms var(--ease-smooth);
+  }
+
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+      transform: translateY(6px) scale(0.985);
+    }
+
+    .dialog[open].sheet {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+  }
+
+  .dialog[open]::backdrop {
+    opacity: 1;
+    transition: opacity 180ms var(--ease-smooth);
+  }
+
+  @starting-style {
+    .dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+.wide {
+  width: min(32rem, calc(100% - 2rem));
+}
+
+.lg {
+  width: min(44rem, calc(100% - 2rem));
+}
+
+/* Navigation sheet: the same dialog anchored to the inline-start edge at full height. */
+.sheet {
+  width: min(18rem, calc(100% - 3rem));
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  margin-inline-end: auto;
+  border-radius: 0 var(--radius-2xl) var(--radius-2xl) 0;
+}
+
+.sheet .inner {
+  padding: var(--space-4) var(--space-3);
+}
+
+.sheet .close {
+  margin: 0;
+}
+
+.dialog::backdrop {
+  background: rgb(6 21 43 / 0.4);
+  /* fallback for engines where ::backdrop cannot read variables */
+  background: var(--scrim);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 1.75rem;
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.close {
+  margin: -0.5rem -0.5rem 0 0;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink-900);
+}
+
+.description {
+  flex-shrink: 0;
+  margin-top: var(--space-2);
+  line-height: 1.6;
+  color: var(--ink-600);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: var(--space-5);
+  padding: 2px;
+  margin-inline: -2px;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+/* Official phone rule: buttons go full width and stack; the primary action ends up on top. */
+@media (max-width: 639px) {
+  .inner {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .actions>* {
+    width: 100%;
+  }
+}
+
+@media (forced-colors: active) {
+  .dialog {
+    border: 1px solid CanvasText;
+  }
+}

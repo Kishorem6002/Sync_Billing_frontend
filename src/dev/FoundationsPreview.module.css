@@ -1,0 +1,100 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-sticky);
+  padding: var(--space-3) var(--space-3) 0;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--topbar-height);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-bar);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--ring), var(--shadow-xs);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.brandName {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.brandSub {
+  font-size: 0.75rem;
+  color: var(--ink-500);
+}
+
+.main {
+  padding-block: var(--space-8) var(--space-14);
+}
+
+.section {
+  scroll-margin-top: 6rem;
+}
+
+.sectionHead {
+  margin-bottom: var(--space-4);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-3);
+}
+
+.swatch {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--ring);
+}
+
+.chip {
+  height: 3.5rem;
+  background: var(--c);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ink-200) 70%, transparent);
+}
+
+.swatchText {
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.75rem;
+  color: var(--ink-600);
+}
+
+.swatchText b {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--ink-900);
+}
+
+.formGrid {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 760px) {
+  .formGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.note {
+  font-size: 0.875rem;
+  color: var(--ink-500);
+}
+
+.measure {
+  max-width: 42rem;
+}

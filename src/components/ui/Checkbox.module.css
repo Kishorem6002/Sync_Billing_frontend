@@ -1,0 +1,96 @@
+/* Official checkbox: 20px, radius 6px, checked brand-600 (live .checkbox, .check-row). */
+
+.row {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-height: 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--ink-800);
+  cursor: pointer;
+}
+
+.row[data-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.description {
+  font-size: 0.875rem;
+  color: var(--ink-500);
+}
+
+.box {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  /* a11y override: official ring is 1.5px ink-300 (1.72:1); ink-400 gives 3.06:1. */
+  box-shadow: inset 0 0 0 1.5px var(--a11y-control-ring);
+  cursor: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .box {
+    transition:
+      background-color var(--duration-fast),
+      box-shadow var(--duration-fast);
+  }
+}
+
+.row .box {
+  margin-top: 0.0625rem;
+}
+
+.box:checked,
+.box:indeterminate {
+  background: var(--brand-600);
+  box-shadow: none;
+}
+
+.box:checked::after {
+  content: "";
+  width: 0.65rem;
+  height: 0.35rem;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  rotate: -45deg;
+  translate: 0 -1px;
+}
+
+.box:indeterminate::after {
+  content: "";
+  width: 0.625rem;
+  height: 2px;
+  border-radius: 1px;
+  background: #fff;
+}
+
+.box[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+}
+
+.box:disabled {
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .box {
+    appearance: auto;
+  }
+  .box::after {
+    display: none;
+  }
+}

@@ -1,0 +1,60 @@
+/* The official sign-in wash (wash-signin) is not used: its exact gradient values were not
+   captured in the audit, and approximating it would introduce an unofficial gradient. */
+
+.page {
+  min-height: 100dvh;
+  background: var(--page-bg);
+}
+
+.main {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-4);
+}
+
+.main:focus,
+.main :where(h1):focus {
+  outline: none;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-6);
+  width: min(27.5rem, 100%);
+  padding: 2.5rem;
+  border-radius: var(--radius-3xl);
+  background: var(--surface);
+  box-shadow: var(--ring), var(--shadow-float);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.brandName {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.footer {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 639px) {
+  .panel {
+    padding: var(--space-6);
+  }
+}
+
+@media (forced-colors: active) {
+  .panel {
+    border: 1px solid CanvasText;
+  }
+}
