@@ -93,10 +93,11 @@ export const router = createBrowserRouter([
     HydrateFallback: () => null,
     children: [
       { path: "/", element: <Navigate to="/login" replace /> },
+      // Sign in owns its full-screen split layout; the other public pages keep the centred panel.
+      { path: "/login", handle: { title: "Sign in" } satisfies RouteHandle, element: <LoginPage /> },
       {
         element: <PublicLayout />,
         children: [
-          { path: "/login", handle: { title: "Sign in" } satisfies RouteHandle, element: <LoginPage /> },
           { path: "/unauthorized", handle: { title: "No access" } satisfies RouteHandle, element: <UnauthorizedPage /> },
           { path: "*", handle: { title: "Page not found" } satisfies RouteHandle, element: <NotFoundPage homeTo="/login" homeLabel="Go to sign in" /> },
         ],

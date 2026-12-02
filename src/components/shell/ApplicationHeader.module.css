@@ -1,11 +1,11 @@
-/* Official navbar (audit section 9): sticky, 12px inset, 64px, radius 14px, surface 95% with
-   16px backdrop blur and a ring; shadow xs at rest, float once the page scrolls. */
+/* Full-width top bar, sticky to the top of the content column beside the sidebar. No inset,
+   radius or shadow; a hairline bottom border separates it from scrolling content. Light keeps
+   the official surface 95% with blur; dark uses the page background exactly so it blends in. */
 
 .wrap {
   position: sticky;
   top: 0;
   z-index: var(--layer-sticky);
-  padding: var(--space-3) var(--space-3) 0;
 }
 
 .bar {
@@ -13,16 +13,15 @@
   align-items: center;
   gap: var(--space-3);
   min-height: var(--topbar-height);
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
-  border-radius: var(--radius-bar);
+  padding: var(--space-2) var(--space-4) var(--space-2) 1.5rem;
+  border-bottom: 1px solid var(--divider);
   background: color-mix(in srgb, var(--surface) 95%, transparent);
   backdrop-filter: blur(16px);
-  box-shadow: var(--ring), var(--shadow-xs);
-  transition: box-shadow var(--duration-base) var(--ease-smooth);
 }
 
-.scrolled {
-  box-shadow: var(--ring), var(--shadow-float);
+:global([data-theme="dark"]) .bar {
+  background: var(--page-bg);
+  backdrop-filter: none;
 }
 
 /* The sheet trigger exists only where the sidebar is hidden (below 900px). */
@@ -64,16 +63,13 @@
 }
 
 @media (max-width: 639px) {
-  .wrap {
-    padding: var(--space-2) var(--space-2) 0;
-  }
   .bar {
-    padding-left: var(--space-3);
+    padding-inline: var(--space-4) var(--space-3);
   }
 }
 
 @media (forced-colors: active) {
   .bar {
-    border: 1px solid CanvasText;
+    border-bottom-color: CanvasText;
   }
 }

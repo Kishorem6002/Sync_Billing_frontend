@@ -1,10 +1,10 @@
-import { LogOut, Menu, Monitor, Moon, Sun, UserRound } from "lucide-react";
+import { LogOut, Menu, Moon, Sun, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Area } from "../../app/navigation";
 import type { Crumb } from "../../app/route-handle";
 import { cx } from "../../lib/cx";
-import { useTheme, type ThemePreference } from "../../theme/theme-context";
+import { useTheme } from "../../theme/theme-context";
 import { useCurrentUser, useSessionActions } from "../../auth/session-context";
 import { useToast } from "../feedback/toast-context";
 import { IconButton } from "../ui/Button";
@@ -12,26 +12,11 @@ import { Dropdown } from "../ui/Dropdown";
 import styles from "./ApplicationHeader.module.css";
 import { Breadcrumbs } from "./Breadcrumbs";
 
-const THEME_LABEL: Record<ThemePreference, string> = { light: "Light", dark: "Dark", system: "System" };
-
-/** Light, Dark or System, as a radio menu. The choice is saved and applied before first paint. */
+/** One click switches between light and dark (same control as the sign-in page). Saved and applied before first paint. */
 function ThemeMenu() {
-  const { preference, resolved, setPreference } = useTheme();
-  const Icon = preference === "system" ? Monitor : resolved === "dark" ? Moon : Sun;
-  const option = (value: ThemePreference, icon: typeof Sun) => ({
-    id: value,
-    label: THEME_LABEL[value],
-    icon,
-    checked: preference === value,
-    onSelect: () => setPreference(value),
-  });
-  return (
-    <Dropdown
-      align="end"
-      trigger={(p) => <IconButton {...p} icon={Icon} label={`Theme: ${THEME_LABEL[preference]}`} />}
-      items={[option("light", Sun), option("dark", Moon), option("system", Monitor)]}
-    />
-  );
+  const { resolved, setPreference } = useTheme();
+  const next = resolved === "dark" ? "light" : "dark";
+  return <IconButton icon={resolved === "dark" ? Sun : Moon} label={`Switch to ${next} theme`} onClick={() => setPreference(next)} />;
 }
 
 /** Account menu: who is signed in, and Sign out (POST /auth/logout, then back to sign in). */

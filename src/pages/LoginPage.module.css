@@ -1,3 +1,63 @@
+/*
+ * Split sign-in. Form half on the official surface; product showcase half on the page canvas.
+ * Everything uses official tokens and semantic aliases, so both halves follow data-theme.
+ */
+
+.page {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--surface);
+}
+
+.themeSwitch {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-5);
+  z-index: 1;
+}
+
+/* ---- Left: authentication ---- */
+
+.auth {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  gap: var(--space-8);
+  padding: var(--space-10) var(--space-8) var(--space-6);
+  background: var(--surface);
+}
+
+.auth:focus,
+.auth :where(h1):focus {
+  outline: none;
+}
+
+.authInner {
+  display: grid;
+  align-self: center;
+  justify-self: center;
+  gap: var(--space-8);
+  width: min(25rem, 100%);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.brandName {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
 .form {
   display: grid;
   gap: var(--space-5);
@@ -23,4 +83,336 @@
   top: 50%;
   right: 0.375rem;
   transform: translateY(-50%);
+}
+
+.footer {
+  justify-self: center;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/* ---- Right: invoice showcase (decorative) ---- */
+
+.visual {
+  position: sticky;
+  top: 0;
+  display: grid;
+  min-width: 0;
+  /* Pinned to the viewport so the showcase can never make the page scroll. */
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--space-5);
+  background: var(--surface);
+}
+
+.showcase {
+  display: grid;
+  align-content: center;
+  gap: var(--space-10);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-14) var(--space-10);
+  overflow: hidden;
+  border-radius: var(--radius-3xl);
+  background: var(--page-bg);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.headline {
+  max-width: 22rem;
+  justify-self: center;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--text-heading);
+}
+
+.stage {
+  position: relative;
+  justify-self: center;
+  align-self: start;
+  width: min(100%, 35rem);
+  /* Room around the document so the cards overlap only its margins, never its content. */
+  padding: var(--space-10) 4.5rem 4rem;
+}
+
+/* Document: A-series proportions are approximated by content height; widths stay fluid. */
+.invoice {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--ring), var(--shadow-lg);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.invHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--divider);
+}
+
+.invBrand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.invMeta {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+
+.invMeta :global(.mono) {
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+}
+
+.invTitle {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.invParties {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4);
+}
+
+.invParties > div {
+  display: grid;
+  gap: 2px;
+}
+
+.invParties > div:last-child {
+  justify-items: end;
+}
+
+.invLabel {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.invStrong {
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.invTable {
+  display: grid;
+}
+
+.invRow {
+  display: grid;
+  grid-template-columns: 1fr 2rem 5.5rem;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.invRow > span:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.invRow > span:first-child {
+  color: var(--text-body);
+}
+
+.invRowHead {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.invRowHead > span:first-child {
+  color: inherit;
+}
+
+.invTotals {
+  display: grid;
+  gap: var(--space-1);
+  justify-self: end;
+  width: 60%;
+}
+
+.invTotals > div {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.invGrand {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--hairline);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+/* Supporting cards, layered over the document edges. */
+.card {
+  position: absolute;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--ring), var(--shadow-md);
+  font-size: 0.75rem;
+}
+
+.cardStatus {
+  top: 0;
+  right: var(--space-4);
+}
+
+.cardBadges {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Beside the totals, over the document's empty left area. */
+.cardPayment {
+  left: 0;
+  bottom: 5.5rem;
+  justify-items: start;
+}
+
+.cardAmount {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-heading);
+}
+
+.cardCallback {
+  right: var(--space-8);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cardIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+
+.cardIcon > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.cardText {
+  display: grid;
+  gap: 2px;
+}
+
+.cardStrong {
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.cardLabel {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+/* Short desktop windows: drop the headline before the composition gets cramped. */
+@media (max-height: 760px) {
+  .showcase {
+    padding-block: var(--space-8);
+    gap: var(--space-6);
+  }
+}
+
+@media (max-height: 700px) {
+  .headline {
+    display: none;
+  }
+}
+
+/* Tablet: keep the split, tighten spacing and scale the composition. */
+@media (max-width: 1023px) {
+  .auth {
+    padding: var(--space-8) var(--space-6) var(--space-5);
+  }
+
+  .visual {
+    padding: var(--space-3);
+  }
+
+  .showcase {
+    padding: var(--space-10) var(--space-5);
+    border-radius: var(--radius-2xl);
+  }
+
+  .headline {
+    font-size: 1.25rem;
+  }
+
+  .stage {
+    padding: var(--space-12) var(--space-4) 3.5rem;
+  }
+
+  .invoice {
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .cardPayment {
+    display: none;
+  }
+}
+
+/* Phone: form only; the showcase would push sign-in below the fold. */
+@media (max-width: 767px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .visual {
+    display: none;
+  }
+
+  .auth {
+    padding: var(--space-14) var(--space-5) var(--space-5);
+  }
+
+  .themeSwitch {
+    top: var(--space-3);
+    right: var(--space-3);
+  }
+}
+
+@media (forced-colors: active) {
+  .invoice,
+  .card {
+    border: 1px solid CanvasText;
+  }
 }
