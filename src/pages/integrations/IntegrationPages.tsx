@@ -114,6 +114,28 @@ const emptyBrandingFields = (b?: Branding): BrandingFieldsState => ({
   emailReplyTo: b?.emailReplyTo ?? "",
 });
 
+function validateCallbackUrlField(raw: string): string | undefined {
+  const cb = raw.trim();
+  if (!cb) return "Enter the callback URL.";
+  let url: URL;
+  try {
+    url = new URL(cb);
+  } catch {
+    return "Enter a valid URL starting with https:// (for example https://your-app.example.com/webhook).";
+  }
+  const host = url.hostname.toLowerCase();
+  const isDevLocalhost = import.meta.env.DEV && url.protocol === "http:" && host === "localhost";
+  const isPrivateInternal = url.protocol === "http:" && host.endsWith(".railway.internal");
+  if (url.protocol !== "https:" && !isPrivateInternal && !isDevLocalhost) {
+    return "Callback URL must start with https:// (plain http:// is blocked outside local development/private network).";
+  }
+  if (url.username || url.password || url.hash) return "Callback URL must not contain credentials or a # fragment.";
+  if (/^(\d{1,3}\.){3}\d{1,3}$/.test(url.hostname) || url.hostname.startsWith("[")) {
+    return "Callback URL must use a domain name, not an IP address.";
+  }
+  return undefined;
+}
+
 function validateBrandingFields(b: BrandingFieldsState, errors: Record<string, string>) {
   if (b.accentColor.trim() && !/^#[0-9a-fA-F]{6}$/.test(b.accentColor.trim())) errors["branding.accentColor"] = "Use 6-digit hex, e.g. #0e9f6e.";
   if (b.emailReplyTo.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.emailReplyTo.trim())) errors["branding.emailReplyTo"] = "Enter a valid email address.";
@@ -191,8 +213,8 @@ function CreateIntegrationDialog({ open, onClose, onCreated }: { open: boolean; 
     if (!/^[A-Z][A-Z0-9_]{1,31}$/.test(f.code)) e.code = "2 to 32 capitals, digits or underscores, starting with a letter.";
     if (!f.name.trim()) e.name = "Enter the integration name.";
     const cb = f.callbackUrl.trim();
-    if (!cb) e.callbackUrl = "Enter the callback URL.";
-    else if (!/^https?:\/\/\S+$/.test(cb)) e.callbackUrl = "Enter a full address starting with https://.";
+    const cbErr = validateCallbackUrlField(cb);
+    if (cbErr) e.callbackUrl = cbErr;
     validateBrandingFields(f, e);
     if (!perms.length) e.permissions = "Choose at least one permission.";
     setFe(e);
@@ -243,7 +265,7 @@ function CreateIntegrationDialog({ open, onClose, onCreated }: { open: boolean; 
       dismissible={!busy}
       size="lg"
       title="Register an integration"
-      description="The integration is created as Pending. Activate it once its developers have the credentials."
+      description="The integration starts as Pending and activates automatically as soon as your app sends its first valid signed request."
       actions={
         <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
@@ -375,8 +397,8 @@ function OverviewForm({ i, onSaved }: { i: Integration; onSaved: () => void }) {
     const e: Record<string, string> = {};
     if (!f.name.trim()) e.name = "Enter the app name.";
     const cb = f.callbackUrl.trim();
-    if (!cb) e.callbackUrl = "Enter the callback URL.";
-    else if (!/^https?:\/\/\S+$/.test(cb)) e.callbackUrl = "Enter a full address starting with https://.";
+    const cbErr = validateCallbackUrlField(cb);
+    if (cbErr) e.callbackUrl = cbErr;
     validateBrandingFields(f, e);
     if (!perms.length) e.permissions = "Choose at least one permission.";
     setFe(e);

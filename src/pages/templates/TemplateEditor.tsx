@@ -1,11 +1,14 @@
 import { ArrowDown, ArrowLeft, ArrowUp, Copy, GripVertical, RotateCcw, Star } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { catalogApi } from "../../api/endpoints";
+import { toApiError, userMessage } from "../../api/errors";
 import type {
   DesignOptions,
   DesignSections,
   FontKey,
   PreviewScenario,
   SectionOrderKey,
+  Supplier,
   TemplateKey,
 } from "../../api/types";
 import { Alert } from "../../components/feedback/Alert";
@@ -14,8 +17,19 @@ import { Button, IconButton } from "../../components/ui/Button";
 import { Checkbox } from "../../components/ui/Checkbox";
 import { Segmented } from "../../components/ui/Choice";
 import { Field } from "../../components/ui/Field";
-import { TextInput } from "../../components/ui/Input";
+import { Textarea, TextInput } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
+import { useToast } from "../../components/feedback/toast-context";
+import { SingleBrandingAsset } from "../catalogue/SupplierBranding";
+import {
+  blankSupplier,
+  buildSupplierBody,
+  formatSupplierErrorsSummary,
+  SUPPLIER_MAX_LEN,
+  supplierFormFromSupplier,
+  validateSupplierForm,
+  type SupplierForm,
+} from "../catalogue/supplier-form";
 import { InvoicePreview, ZoomControls } from "./InvoicePreview";
 import { SCENARIOS, useTemplatePreview, type Zoom } from "./preview-data";
 import css from "./templates.module.css";
@@ -57,7 +71,7 @@ const SECTION_LABELS: Array<[keyof DesignSections, string, string?]> = [
   ["signature", "Authorized signature"],
 ];
 
-type InspectorTab = "layout" | "style" | "header" | "table";
+type InspectorTab = "layout" | "style" | "header" | "table" | "text";
 
 const SECTION_TO_PANEL: Record<string, InspectorTab> = {
   header: "header",
@@ -65,8 +79,8 @@ const SECTION_TO_PANEL: Record<string, InspectorTab> = {
   details: "table",
   parties: "layout",
   items: "table",
-  summary: "layout",
-  footer: "table",
+  summary: "text",
+  footer: "text",
 };
 
 const SECTION_PILLS: Array<{ id: string; label: string; tab: InspectorTab }> = [
@@ -74,9 +88,9 @@ const SECTION_PILLS: Array<{ id: string; label: string; tab: InspectorTab }> = [
   { id: "details", label: "Details", tab: "table" },
   { id: "parties", label: "Bill / Ship To", tab: "layout" },
   { id: "items", label: "Items Table", tab: "table" },
-  { id: "summary", label: "Summary", tab: "layout" },
-  { id: "sign", label: "Stamp & Sign", tab: "header" },
-  { id: "footer", label: "Footer", tab: "table" },
+  { id: "summary", label: "Summary & Text", tab: "text" },
+  { id: "sign", label: "Stamp & e-Sign", tab: "header" },
+  { id: "footer", label: "Footer", tab: "text" },
 ];
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -139,7 +153,9 @@ function normalizeOptions(o: DesignOptions): DesignOptions {
  */
 export function TemplateEditor({
   target,
+  supplier,
   supplierId,
+  assetVersion = 0,
   isDefault,
   canManage,
   onBack,
@@ -148,9 +164,12 @@ export function TemplateEditor({
   onReset,
   onMakeDefault,
   onConfigureCompany,
+  onSupplierChanged,
 }: {
   target: EditorTarget;
+  supplier?: Supplier | null;
   supplierId: string | null;
+  assetVersion?: number;
   isDefault: boolean;
   canManage: boolean;
   onBack: (dirty: boolean) => void;
@@ -159,7 +178,9 @@ export function TemplateEditor({
   onReset: () => Promise<void>;
   onMakeDefault: () => Promise<void>;
   onConfigureCompany?: (baseKey: TemplateKey, name: string, options: DesignOptions) => void;
+  onSupplierChanged?: () => void | Promise<unknown>;
 }) {
+  const { toast } = useToast();
   const initialOptions = normalizeOptions(target.kind === "new" ? target.initialOptions : target.options);
   const initialName = target.kind === "new" ? target.initialName : target.name;
   const baseKey = target.kind === "builtin" ? target.key : target.baseKey;
@@ -174,9 +195,44 @@ export function TemplateEditor({
   const [busy, setBusy] = useState<null | "save" | "default" | "reset" | "copy">(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [companyForm, setCompanyForm] = useState<SupplierForm>(() => (supplier ? supplierFormFromSupplier(supplier) : blankSupplier));
+  const [syncedSupplierRev, setSyncedSupplierRev] = useState<string | undefined>(supplier?.updatedAt);
+  const [companyErrors, setCompanyErrors] = useState<Record<string, string>>({});
+  const [companyErrorMsg, setCompanyErrorMsg] = useState<string | null>(null);
+  const [savingCompany, setSavingCompany] = useState(false);
+
+  if (supplier && supplier.updatedAt !== syncedSupplierRev) {
+    setSyncedSupplierRev(supplier.updatedAt);
+    setCompanyForm(supplierFormFromSupplier(supplier));
+  }
+
   const isNewCopy = target.kind === "new";
   const dirty = JSON.stringify(draft) !== JSON.stringify(initialOptions) || name.trim() !== initialName.trim();
-  const preview = useTemplatePreview({ supplierId, key: baseKey, options: draft, scenario });
+  const preview = useTemplatePreview({ supplierId, key: baseKey, options: draft, scenario }, 220, assetVersion);
+
+  async function saveCompanyText() {
+    if (!supplier) return;
+    const { errors, dueDays } = validateSupplierForm(companyForm);
+    setCompanyErrors(errors);
+    if (Object.keys(errors).length) {
+      setCompanyErrorMsg(formatSupplierErrorsSummary(errors));
+      return;
+    }
+    setSavingCompany(true);
+    setCompanyErrorMsg(null);
+    try {
+      await catalogApi.updateSupplier(supplier.id, buildSupplierBody(companyForm, dueDays), supplier.isDefault);
+      toast({ tone: "success", title: "Invoice text updated" });
+      await onSupplierChanged?.();
+    } catch (err) {
+      const x = toApiError(err);
+      setCompanyErrors(x.fieldErrors);
+      const summary = Object.keys(x.fieldErrors).length ? formatSupplierErrorsSummary(x.fieldErrors) : null;
+      setCompanyErrorMsg(summary ?? userMessage(x));
+    } finally {
+      setSavingCompany(false);
+    }
+  }
 
   const set = <K extends keyof DesignOptions>(k: K, v: DesignOptions[K]) => setDraft((d) => ({ ...d, [k]: v }));
   const setSection = (k: keyof DesignSections, v: boolean) => setDraft((d) => ({ ...d, sections: { ...d.sections, [k]: v } }));
@@ -334,6 +390,7 @@ export function TemplateEditor({
                 ["style", "Style"],
                 ["header", "Header"],
                 ["table", "Table"],
+                ["text", "Text"],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -462,6 +519,24 @@ export function TemplateEditor({
                     <option value="right">Right</option>
                   </Select>
                 </Field>
+                <div className={css.assetStack}>
+                  {supplier ? (
+                    <SingleBrandingAsset
+                      supplier={supplier}
+                      kind="logo"
+                      compact
+                      disabled={!canManage}
+                      onChanged={() => onSupplierChanged?.() ?? Promise.resolve()}
+                      onUploaded={() => setSection("logo", true)}
+                    />
+                  ) : (
+                    onConfigureCompany && (
+                      <Button size="sm" variant="secondary" onClick={() => onConfigureCompany(baseKey, trimmedName, draft)}>
+                        Enter company details to upload logo
+                      </Button>
+                    )
+                  )}
+                </div>
               </Group>
 
               <Group title="Invoice heading">
@@ -483,7 +558,7 @@ export function TemplateEditor({
                 ])}
               </Group>
 
-              <Group title="Stamp & signature">
+              <Group title="Stamp & e-Signature">
                 {seg("signPlacement", "Placement", [
                   { value: "right", label: "Right" },
                   { value: "split", label: "Split" },
@@ -499,6 +574,34 @@ export function TemplateEditor({
                   { value: "medium", label: "M" },
                   { value: "large", label: "L" },
                 ])}
+                <div className={css.assetStack}>
+                  {supplier ? (
+                    <>
+                      <SingleBrandingAsset
+                        supplier={supplier}
+                        kind="stamp"
+                        compact
+                        disabled={!canManage}
+                        onChanged={() => onSupplierChanged?.() ?? Promise.resolve()}
+                        onUploaded={() => setSection("stamp", true)}
+                      />
+                      <SingleBrandingAsset
+                        supplier={supplier}
+                        kind="signature"
+                        compact
+                        disabled={!canManage}
+                        onChanged={() => onSupplierChanged?.() ?? Promise.resolve()}
+                        onUploaded={() => setSection("signature", true)}
+                      />
+                    </>
+                  ) : (
+                    onConfigureCompany && (
+                      <Button size="sm" variant="secondary" onClick={() => onConfigureCompany(baseKey, trimmedName, draft)}>
+                        Enter company details to upload stamp &amp; e-sign
+                      </Button>
+                    )
+                  )}
+                </div>
               </Group>
             </>
           )}
@@ -552,6 +655,135 @@ export function TemplateEditor({
                   { value: "split", label: "Split" },
                   { value: "center", label: "Centred" },
                 ])}
+              </Group>
+            </>
+          )}
+
+          {panelTab === "text" && (
+            <>
+              <Group title="Template headings & footer (live)">
+                <Field label="Invoice heading" optional hint="Leave blank for Tax Invoice.">
+                  <TextInput value={draft.titleText ?? ""} maxLength={40} placeholder="Tax Invoice" onChange={(e) => set("titleText", e.target.value)} />
+                </Field>
+                <Field label="Footer note" optional hint="Printed at the bottom of each page.">
+                  <Textarea rows={2} value={draft.footerText} maxLength={200} onChange={(e) => set("footerText", e.target.value)} />
+                </Field>
+              </Group>
+
+              <Group title="Company, terms & signatory text">
+                {!supplier ? (
+                  <>
+                    <p className={css.notice}>Save your company details first to edit live header text, terms, notes, and signatory.</p>
+                    {onConfigureCompany && (
+                      <Button size="sm" variant="secondary" onClick={() => onConfigureCompany(baseKey, trimmedName, draft)}>
+                        Enter company details
+                      </Button>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Field label="Display / trade name" optional error={companyErrors.tradeName}>
+                      <TextInput
+                        disabled={!canManage}
+                        maxLength={SUPPLIER_MAX_LEN.tradeName}
+                        value={companyForm.tradeName}
+                        onChange={(e) => setCompanyForm({ ...companyForm, tradeName: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Legal name" error={companyErrors.legalName}>
+                      <TextInput
+                        disabled={!canManage}
+                        maxLength={SUPPLIER_MAX_LEN.legalName}
+                        value={companyForm.legalName}
+                        onChange={(e) => setCompanyForm({ ...companyForm, legalName: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Address line 1" error={companyErrors.addressLine1}>
+                      <TextInput
+                        disabled={!canManage}
+                        maxLength={SUPPLIER_MAX_LEN.addressLine1}
+                        value={companyForm.addressLine1}
+                        onChange={(e) => setCompanyForm({ ...companyForm, addressLine1: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Address line 2" optional error={companyErrors.addressLine2}>
+                      <TextInput
+                        disabled={!canManage}
+                        maxLength={SUPPLIER_MAX_LEN.addressLine2}
+                        value={companyForm.addressLine2}
+                        onChange={(e) => setCompanyForm({ ...companyForm, addressLine2: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Phone" optional error={companyErrors.phone}>
+                      <TextInput
+                        disabled={!canManage}
+                        maxLength={SUPPLIER_MAX_LEN.phone}
+                        value={companyForm.phone}
+                        onChange={(e) => setCompanyForm({ ...companyForm, phone: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Email" optional error={companyErrors.email}>
+                      <TextInput
+                        disabled={!canManage}
+                        maxLength={SUPPLIER_MAX_LEN.email}
+                        value={companyForm.email}
+                        onChange={(e) => setCompanyForm({ ...companyForm, email: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Website" optional error={companyErrors.website}>
+                      <TextInput
+                        disabled={!canManage}
+                        maxLength={SUPPLIER_MAX_LEN.website}
+                        value={companyForm.website}
+                        onChange={(e) => setCompanyForm({ ...companyForm, website: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Payment terms" optional error={companyErrors.paymentTerms}>
+                      <TextInput
+                        disabled={!canManage}
+                        maxLength={SUPPLIER_MAX_LEN.paymentTerms}
+                        placeholder="e.g. Net 15"
+                        value={companyForm.paymentTerms}
+                        onChange={(e) => setCompanyForm({ ...companyForm, paymentTerms: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Days until due" error={companyErrors.paymentDueDays}>
+                      <TextInput
+                        disabled={!canManage}
+                        inputMode="numeric"
+                        value={companyForm.paymentDueDays}
+                        onChange={(e) => setCompanyForm({ ...companyForm, paymentDueDays: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Authorized signatory" optional error={companyErrors.signatoryName}>
+                      <TextInput
+                        disabled={!canManage}
+                        maxLength={SUPPLIER_MAX_LEN.signatoryName}
+                        value={companyForm.signatoryName}
+                        onChange={(e) => setCompanyForm({ ...companyForm, signatoryName: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Notes & payment instructions" optional error={companyErrors.invoiceNotes}>
+                      <Textarea
+                        rows={3}
+                        disabled={!canManage}
+                        maxLength={SUPPLIER_MAX_LEN.invoiceNotes}
+                        value={companyForm.invoiceNotes}
+                        onChange={(e) => setCompanyForm({ ...companyForm, invoiceNotes: e.target.value })}
+                      />
+                    </Field>
+                    {companyErrorMsg && (
+                      <Alert tone="danger" live>
+                        {companyErrorMsg}
+                      </Alert>
+                    )}
+                    {canManage && (
+                      <Button size="sm" loading={savingCompany} onClick={() => void saveCompanyText()}>
+                        Save invoice text
+                      </Button>
+                    )}
+                  </>
+                )}
               </Group>
             </>
           )}
@@ -609,6 +841,6 @@ export function PreviewNotice({ placeholders, sampleCompany, error }: { placehol
   }
   const parts: string[] = ["Click any section on the A4 sheet to customize it · Sample customer & items"];
   if (sampleCompany) parts.push("sample company details (enter yours under Company details)");
-  if (placeholders.length) parts.push(`placeholder ${placeholders.join(", ")} (upload under Company details)`);
+  if (placeholders.length) parts.push(`placeholder ${placeholders.join(", ")} (upload in the Header tab)`);
   return <p className={css.notice}>{parts.join(" · ")}.</p>;
 }

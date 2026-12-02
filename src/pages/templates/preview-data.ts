@@ -22,7 +22,7 @@ export interface PreviewRequest {
  * Fetches the server-rendered preview HTML (the same HTML the PDF renderer prints). Requests are
  * debounced and superseded requests are aborted, so typing in a control stays responsive.
  */
-export function useTemplatePreview(req: PreviewRequest | null, delayMs = 220) {
+export function useTemplatePreview(req: PreviewRequest | null, delayMs = 220, refreshKey = 0) {
   const [data, setData] = useState<InvoiceTemplatePreview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
@@ -51,7 +51,7 @@ export function useTemplatePreview(req: PreviewRequest | null, delayMs = 220) {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [reqKey, delayMs]);
+  }, [reqKey, delayMs, refreshKey]);
 
   return { data, error, updating: pendingKey !== null };
 }

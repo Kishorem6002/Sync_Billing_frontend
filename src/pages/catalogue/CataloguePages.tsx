@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { catalogApi } from "../../api/endpoints";
 import { toApiError, userMessage } from "../../api/errors";
-import type { Product, Supplier, SupplierInput } from "../../api/types";
+import type { Product, Supplier } from "../../api/types";
 import { useCan } from "../../auth/session-context";
 import { DataTable } from "../../components/data/DataTable";
 import { Alert } from "../../components/feedback/Alert";
@@ -24,6 +24,16 @@ import { formatDate, formatRateBp } from "../../lib/format";
 import { useApi } from "../../lib/use-api";
 import styles from "../pages.module.css";
 import { BrandingAssetsGrid, SupplierBrandingDialog } from "./SupplierBranding";
+import {
+  blankSupplier,
+  buildSupplierBody,
+  formatSupplierErrorsSummary,
+  GST_STATE_NAMES,
+  SUPPLIER_MAX_LEN,
+  supplierFormFromSupplier,
+  validateSupplierForm,
+  type SupplierForm,
+} from "./supplier-form";
 
 /** Dialog shell for a create/edit form: validates, submits once, maps server field errors. */
 function FormDialog({ open, title, description, onClose, submitLabel, onSubmit, children, error, busy }: { open: boolean; title: string; description?: string; onClose: () => void; submitLabel: string; onSubmit: () => void; children: ReactNode; error: string | null; busy: boolean }) {
@@ -175,108 +185,6 @@ export function ProductsPage() {
 
 // ---------------- Suppliers ----------------
 
-const blankSupplier = {
-  legalName: "",
-  tradeName: "",
-  gstin: "",
-  addressLine1: "",
-  addressLine2: "",
-  city: "",
-  state: "",
-  postalCode: "",
-  email: "",
-  phone: "",
-  website: "",
-  msmeNumber: "",
-  bankAccountName: "",
-  bankAccountNumber: "",
-  bankIfsc: "",
-  bankName: "",
-  bankBranch: "",
-  invoiceNotes: "",
-  paymentTerms: "",
-  paymentDueDays: "0",
-  signatoryName: "",
-};
-type SupplierForm = typeof blankSupplier;
-const TEMPLATE_FIELDS = ["website", "msmeNumber", "bankAccountName", "bankAccountNumber", "bankIfsc", "bankName", "bankBranch", "invoiceNotes", "paymentTerms", "signatoryName"] as const;
-
-function supplierForm(s: Supplier): SupplierForm {
-  const t = Object.fromEntries(TEMPLATE_FIELDS.map((k) => [k, s[k] ?? ""])) as Record<(typeof TEMPLATE_FIELDS)[number], string>;
-  return {
-    legalName: s.legalName,
-    tradeName: s.tradeName ?? "",
-    gstin: s.gstin,
-    addressLine1: s.addressLine1,
-    addressLine2: s.addressLine2 ?? "",
-    city: s.city,
-    state: s.state,
-    postalCode: s.postalCode,
-    email: s.email ?? "",
-    phone: s.phone ?? "",
-    ...t,
-    paymentDueDays: String(s.paymentDueDays ?? 0),
-  };
-}
-
-const MAX_LEN: Partial<Record<keyof SupplierForm, number>> = {
-  legalName: 200,
-  tradeName: 200,
-  gstin: 15,
-  addressLine1: 200,
-  addressLine2: 200,
-  city: 100,
-  state: 100,
-  postalCode: 6,
-  email: 254,
-  phone: 20,
-  website: 200,
-  msmeNumber: 40,
-  bankAccountName: 200,
-  bankAccountNumber: 34,
-  bankIfsc: 11,
-  bankName: 100,
-  bankBranch: 100,
-  paymentTerms: 100,
-  signatoryName: 100,
-  invoiceNotes: 1000,
-};
-
-function validateSupplierForm(f: SupplierForm): { errors: Record<string, string>; dueDays: number } {
-  const e: Record<string, string> = {};
-  if (!f.legalName.trim()) e.legalName = "Enter the legal name.";
-  if (!/^[0-9A-Z]{15}$/.test(f.gstin.trim().toUpperCase())) e.gstin = "A GSTIN has 15 letters and digits.";
-  if (!f.addressLine1.trim()) e.addressLine1 = "Enter the address.";
-  if (!f.city.trim()) e.city = "Enter the city.";
-  if (!f.state.trim()) e.state = "Enter the state.";
-  if (!/^\d{6}$/.test(f.postalCode.trim())) e.postalCode = "6 digits.";
-  if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "Enter a valid email address.";
-  if (f.bankIfsc.trim() && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(f.bankIfsc.trim().toUpperCase())) e.bankIfsc = "An IFSC looks like ABCD0123456.";
-  if (f.bankAccountNumber.trim() && !/^[0-9A-Za-z]{6,34}$/.test(f.bankAccountNumber.trim())) e.bankAccountNumber = "6 to 34 letters or digits.";
-  const dueDays = Number(f.paymentDueDays.trim() || "0");
-  if (!Number.isInteger(dueDays) || dueDays < 0 || dueDays > 365) e.paymentDueDays = "0 to 365 days.";
-  return { errors: e, dueDays };
-}
-
-function buildSupplierBody(f: SupplierForm, dueDays: number): SupplierInput {
-  return {
-    legalName: f.legalName.trim(),
-    gstin: f.gstin.trim().toUpperCase(),
-    addressLine1: f.addressLine1.trim(),
-    city: f.city.trim(),
-    state: f.state.trim(),
-    postalCode: f.postalCode.trim(),
-    ...(f.tradeName.trim() && { tradeName: f.tradeName.trim() }),
-    ...(f.addressLine2.trim() && { addressLine2: f.addressLine2.trim() }),
-    ...(f.email.trim() && { email: f.email.trim() }),
-    ...(f.phone.trim() && { phone: f.phone.trim() }),
-    // Template fields are always sent so clearing one in the form clears it on the server.
-    ...Object.fromEntries(TEMPLATE_FIELDS.map((k) => [k, f[k].trim() || null])),
-    bankIfsc: f.bankIfsc.trim().toUpperCase() || null,
-    paymentDueDays: dueDays,
-  };
-}
-
 function SupplierFormFields({
   f,
   setF,
@@ -299,15 +207,23 @@ function SupplierFormFields({
   const input = (k: keyof SupplierForm, label: string, opts: { optional?: boolean; mono?: boolean; span?: boolean; hint?: string; multiline?: boolean; inputMode?: "numeric"; upper?: boolean } = {}) => (
     <Field label={label} optional={opts.optional} hint={opts.hint} error={fe[k]} className={opts.span ? styles.span2 : undefined}>
       {opts.multiline ? (
-        <Textarea rows={3} maxLength={MAX_LEN[k]} disabled={readOnly} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+        <Textarea rows={3} maxLength={SUPPLIER_MAX_LEN[k]} disabled={readOnly} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
       ) : (
         <TextInput
           className={opts.mono ? "mono" : undefined}
-          maxLength={MAX_LEN[k]}
+          maxLength={SUPPLIER_MAX_LEN[k]}
           inputMode={opts.inputMode}
           disabled={readOnly}
           value={f[k]}
-          onChange={(e) => setF({ ...f, [k]: opts.upper ? e.target.value.toUpperCase() : e.target.value })}
+          onChange={(e) => {
+            const val = opts.upper ? e.target.value.toUpperCase() : e.target.value;
+            if (k === "gstin") {
+              const inferredState = GST_STATE_NAMES[val.trim().slice(0, 2)];
+              setF({ ...f, gstin: val, ...(!f.state.trim() && inferredState ? { state: inferredState } : {}) });
+              return;
+            }
+            setF({ ...f, [k]: val });
+          }}
         />
       )}
     </Field>
@@ -375,7 +291,7 @@ function SupplierDialogBody({
   const liveSupplier = (createdId ? allSuppliers.find((s) => s.id === createdId) : null) ?? fallbackSupplier;
 
   const [tab, setTab] = useState<"details" | "assets">("details");
-  const [f, setF] = useState<SupplierForm>(() => (initialSupplier ? supplierForm(initialSupplier) : blankSupplier));
+  const [f, setF] = useState<SupplierForm>(() => (initialSupplier ? supplierFormFromSupplier(initialSupplier) : blankSupplier));
   const [makeDefault, setMakeDefault] = useState(() => !initialSupplier && allSuppliers.length === 0);
   const [fe, setFe] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -385,7 +301,10 @@ function SupplierDialogBody({
   async function submit() {
     const { errors, dueDays } = validateSupplierForm(f);
     setFe(errors);
-    if (Object.keys(errors).length) return;
+    if (Object.keys(errors).length) {
+      setError(formatSupplierErrorsSummary(errors));
+      return;
+    }
     const body = buildSupplierBody(f, dueDays);
     setBusy(true);
     setError(null);
@@ -404,7 +323,8 @@ function SupplierDialogBody({
     } catch (err) {
       const x = toApiError(err);
       setFe(x.fieldErrors);
-      setError(x.code === "GSTIN_INVALID" ? "The GSTIN is not valid." : x.code === "CONFLICT" ? x.message : userMessage(x));
+      const fieldSummary = Object.keys(x.fieldErrors).length ? formatSupplierErrorsSummary(x.fieldErrors) : null;
+      setError(x.code === "GSTIN_INVALID" ? "The GSTIN is not valid." : x.code === "CONFLICT" ? x.message : fieldSummary ?? userMessage(x));
     } finally {
       setBusy(false);
     }
@@ -623,7 +543,7 @@ function InvoiceTemplateFormCard({
   hasAnySupplier: boolean;
   onSaved: (s: Supplier) => void;
 }) {
-  const [f, setF] = useState<SupplierForm>(() => (supplier ? supplierForm(supplier) : blankSupplier));
+  const [f, setF] = useState<SupplierForm>(() => (supplier ? supplierFormFromSupplier(supplier) : blankSupplier));
   const [makeDefault, setMakeDefault] = useState(() => !supplier && !hasAnySupplier);
   const [fe, setFe] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -633,7 +553,10 @@ function InvoiceTemplateFormCard({
     ev.preventDefault();
     const { errors, dueDays } = validateSupplierForm(f);
     setFe(errors);
-    if (Object.keys(errors).length) return;
+    if (Object.keys(errors).length) {
+      setError(formatSupplierErrorsSummary(errors));
+      return;
+    }
     const body = buildSupplierBody(f, dueDays);
     setBusy(true);
     setError(null);
@@ -643,7 +566,8 @@ function InvoiceTemplateFormCard({
     } catch (err) {
       const x = toApiError(err);
       setFe(x.fieldErrors);
-      setError(x.code === "GSTIN_INVALID" ? "The GSTIN is not valid." : x.code === "CONFLICT" ? x.message : userMessage(x));
+      const fieldSummary = Object.keys(x.fieldErrors).length ? formatSupplierErrorsSummary(x.fieldErrors) : null;
+      setError(x.code === "GSTIN_INVALID" ? "The GSTIN is not valid." : x.code === "CONFLICT" ? x.message : fieldSummary ?? userMessage(x));
     } finally {
       setBusy(false);
     }

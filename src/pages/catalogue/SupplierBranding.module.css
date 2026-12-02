@@ -21,6 +21,22 @@
   margin: 0;
 }
 
+.compact .preview {
+  height: 76px;
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+}
+
+.compact .hint {
+  font-size: 0.7rem;
+}
+
+.compactActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 /* Checkerboard-free neutral surface so transparent images stay visible in both themes. */
 .preview {
   display: grid;

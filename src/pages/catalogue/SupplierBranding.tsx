@@ -49,6 +49,36 @@ async function detectImageMime(file: File): Promise<string> {
   return "application/octet-stream";
 }
 
+/** Single upload/replace/remove card for one asset kind (logo, stamp, or signature). */
+export function SingleBrandingAsset({
+  supplier,
+  kind,
+  compact = false,
+  disabled = false,
+  onChanged,
+  onUploaded,
+}: {
+  supplier: Supplier;
+  kind: BrandingAssetKind;
+  compact?: boolean;
+  disabled?: boolean;
+  onChanged: () => void | Promise<unknown>;
+  onUploaded?: () => void;
+}) {
+  const meta = KINDS.find((k) => k.kind === kind)!;
+  return (
+    <AssetSlot
+      supplier={supplier}
+      {...meta}
+      asset={supplier[kind] ?? null}
+      compact={compact}
+      disabled={disabled}
+      onChanged={onChanged}
+      onUploaded={onUploaded}
+    />
+  );
+}
+
 /** Inline 3-slot grid for uploading, previewing, replacing and removing branding assets. */
 export function BrandingAssetsGrid({
   supplier,
@@ -98,16 +128,20 @@ function AssetSlot({
   label,
   hint,
   asset,
+  compact = false,
   disabled,
   onChanged,
+  onUploaded,
 }: {
   supplier: Supplier;
   kind: BrandingAssetKind;
   label: string;
   hint: string;
   asset: BrandingAsset | null;
+  compact?: boolean;
   disabled: boolean;
   onChanged: () => void | Promise<unknown>;
+  onUploaded?: () => void;
 }) {
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -160,6 +194,7 @@ function AssetSlot({
       const contentType = declaredType || (await detectImageMime(file));
       await catalogApi.uploadSupplierAsset(supplier.id, kind, file, contentType);
       toast({ tone: "success", title: `${label} ${asset ? "replaced" : "uploaded"}` });
+      onUploaded?.();
       await onChanged();
     } catch (e) {
       const x = toApiError(e);
@@ -171,7 +206,7 @@ function AssetSlot({
   }
 
   return (
-    <section className={css.slot} aria-label={label}>
+    <section className={compact ? `${css.slot} ${css.compact}` : css.slot} aria-label={label}>
       <h3 className="type-label">{label}</h3>
       <div className={css.preview}>
         {asset && current?.url ? (
@@ -185,11 +220,11 @@ function AssetSlot({
           {asset.width} x {asset.height} px, {Math.max(1, Math.round(asset.byteSize / 1024))} KB
         </p>
       )}
-      <p className={css.hint}>{hint}</p>
+      {!compact && <p className={css.hint}>{hint}</p>}
       <Stack gap={2}>
         <input ref={fileRef} type="file" accept={ACCEPT} hidden onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
         {!disabled && (
-          <>
+          <div className={compact ? css.compactActions : undefined}>
             <Button size="sm" variant="secondary" icon={Upload} loading={busy} onClick={() => fileRef.current?.click()}>
               {asset ? "Replace" : "Upload"}
             </Button>
@@ -198,7 +233,7 @@ function AssetSlot({
                 Remove
               </Button>
             )}
-          </>
+          </div>
         )}
         {error && (
           <Alert tone="danger" live>

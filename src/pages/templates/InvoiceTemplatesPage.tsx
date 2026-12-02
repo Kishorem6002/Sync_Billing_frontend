@@ -253,6 +253,12 @@ export function InvoiceTemplatesPage() {
   const [renameTarget, setRenameTarget] = useState<CustomTemplate | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CustomTemplate | null>(null);
   const [leaveConfirm, setLeaveConfirm] = useState(false);
+  const [assetVersion, setAssetVersion] = useState(0);
+
+  const refreshSupplierAssets = async () => {
+    await suppliersQ.reload();
+    setAssetVersion((v) => v + 1);
+  };
 
   const go = (next: Record<string, string | null>) => {
     const p = new URLSearchParams(params);
@@ -503,7 +509,9 @@ export function InvoiceTemplatesPage() {
         <TemplateEditor
           key={`${supplierId ?? "none"}:${editParam}`}
           target={activeTarget}
+          supplier={supplier ?? null}
           supplierId={supplierId}
+          assetVersion={assetVersion}
           isDefault={editorIsDefault}
           canManage={manage}
           onBack={(dirty) => (dirty ? setLeaveConfirm(true) : (setNewEditorDraft(null), go({ edit: null })))}
@@ -523,6 +531,7 @@ export function InvoiceTemplatesPage() {
             setPendingSelection({ baseKey, label: customName, customName, options: opts });
             go({ edit: null, preview: null, tab: "company" });
           }}
+          onSupplierChanged={refreshSupplierAssets}
         />
         <ConfirmDialog
           open={leaveConfirm}
@@ -744,7 +753,7 @@ export function InvoiceTemplatesPage() {
                     hasAnySupplier={suppliers.length > 0}
                     canManage={manage}
                     onSaved={(saved) => void handleCompanySaved(saved)}
-                    onAssetsChanged={() => void suppliersQ.reload()}
+                    onAssetsChanged={() => void refreshSupplierAssets()}
                   />
                 </Stack>
               ),
