@@ -59,6 +59,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (!user) throw toApiError(new Error("The session could not be confirmed after sign-in."));
         return user;
       },
+      async register(body) {
+        await authApi.register(body);
+        const user = await resolve();
+        if (!user) throw toApiError(new Error("The session could not be confirmed after registration."));
+        return user;
+      },
       async signOut() {
         await authApi.logout();
         setState({ status: "signed-out", reason: "signed-out" });

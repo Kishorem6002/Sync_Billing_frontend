@@ -26,6 +26,9 @@ import {
 const ACTIONS: Record<string, [string, LucideIcon]> = {
   INVOICE_ISSUED: ["Invoice issued", Receipt],
   INVOICE_CANCELLED: ["Invoice cancelled", CircleX],
+  TEST_INVOICE_PURGE_REQUESTED: ["Test invoice deletion started", FileX],
+  TEST_INVOICE_PURGE_STORAGE_FAILED: ["Test invoice PDF deletion failed", FileX],
+  TEST_INVOICE_PURGED: ["Test invoice deleted", FileX],
   INVOICE_CANCEL_REJECTED: ["Cancellation rejected", Ban],
   CREDIT_NOTE_ISSUED: ["Credit note issued", ReceiptText],
   CREDIT_NOTE_REJECTED: ["Credit note rejected", Ban],

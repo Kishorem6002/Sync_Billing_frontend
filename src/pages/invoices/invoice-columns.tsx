@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { InvoiceListItem } from "../../api/types";
 import type { Column } from "../../components/data/DataTable";
+import { Checkbox } from "../../components/ui/Checkbox";
 import { InvoiceStatusBadge, StatusBadge } from "../../components/ui/StatusBadge";
 import { formatDate, formatMoney, isZeroMoney } from "../../lib/format";
 import styles from "../pages.module.css";
@@ -13,7 +14,7 @@ export function invoiceColumns(base: string, opts: { compact?: boolean } = {}): 
       header: "Number",
       nowrap: true,
       cell: (r) => (
-        <Link to={`${base}/invoices/${r.id}`} className={`${styles.link} mono`}>
+        <Link to={`${base}/invoices/${r.id}`} className={`${styles.rowLink} mono`}>
           {r.number}
         </Link>
       ),
@@ -31,16 +32,36 @@ export function invoiceColumns(base: string, opts: { compact?: boolean } = {}): 
 }
 
 /** Phone row cards (< 640px): number and status, customer, total. */
-export function InvoiceRowCards({ rows, base }: { rows: InvoiceListItem[] | undefined; base: string }) {
+export function InvoiceRowCards({
+  rows,
+  base,
+  selectedIds,
+  onToggle,
+}: {
+  rows: InvoiceListItem[] | undefined;
+  base: string;
+  selectedIds?: ReadonlySet<string>;
+  onToggle?: (id: string) => void;
+}) {
   if (!rows?.length) return null;
   return (
     <ul className={styles.rowCards}>
       {rows.map((r) => (
         <li key={r.id}>
           <div className={styles.rowCardTop}>
-            <Link to={`${base}/invoices/${r.id}`} className={`${styles.link} mono`}>
-              {r.number}
-            </Link>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
+              {selectedIds && onToggle && (
+                <Checkbox
+                  checked={selectedIds.has(r.id)}
+                  disabled={!r.isTest}
+                  aria-label={`Select invoice ${r.number}`}
+                  onChange={() => onToggle(r.id)}
+                />
+              )}
+              <Link to={`${base}/invoices/${r.id}`} className={`${styles.rowLink} mono`}>
+                {r.number}
+              </Link>
+            </span>
             <InvoiceStatusBadge status={r.status} credited={r.credited} />
           </div>
           <div className={styles.rowCardTop}>

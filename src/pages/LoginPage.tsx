@@ -13,6 +13,9 @@ import { Field } from "../components/ui/Field";
 import { TextInput } from "../components/ui/Input";
 import { Badge } from "../components/ui/Badge";
 import { AppTile } from "../components/ui/Tile";
+import { Segmented } from "../components/ui/Choice";
+import { AddAdministratorPanel } from "./AddAdministratorPanel";
+import { useSetupStatus } from "./setup-status";
 import { cx } from "../lib/cx";
 import { useTheme } from "../theme/theme-context";
 import styles from "./LoginPage.module.css";
@@ -176,6 +179,10 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const alertRef = useRef<HTMLDivElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  // "Register admin" is always available; auto-selected on initial load when zero accounts exist.
+  const [selectedMode, setSelectedMode] = useState<"signin" | "add-admin" | null>(null);
+  const setup = useSetupStatus();
+  const mode = selectedMode ?? (setup.probe.state === "open" ? "add-admin" : "signin");
 
   useEffect(() => {
     if (error) alertRef.current?.focus();
@@ -217,6 +224,26 @@ export function LoginPage() {
             <span className={styles.brandName}>Sync Billing</span>
           </div>
           <Stack gap={6}>
+            <Segmented<"signin" | "add-admin">
+              name="auth-mode"
+              label="Sign in or register administrator"
+              value={mode}
+              onChange={(m) => {
+                setSelectedMode(m);
+                setError(null);
+              }}
+              options={[
+                { value: "signin", label: "Sign in" },
+                { value: "add-admin", label: "Register admin" },
+              ]}
+            />
+            {mode === "add-admin" ? (
+              <AddAdministratorPanel
+                firstSetup={setup.probe.state === "open"}
+                onRegistered={(user) => navigate(safeReturn(state.from, user.role), { replace: true })}
+              />
+            ) : (
+            <>
             <Stack gap={2}>
               <h1 className="type-title">Sign in</h1>
               <p className="type-body">Use the email and password your Sync Billing administrator gave you.</p>
@@ -274,6 +301,8 @@ export function LoginPage() {
             </form>
 
             <p className="type-meta">Forgot your password? Ask your Sync Billing administrator.</p>
+            </>
+            )}
           </Stack>
         </div>
         <p className={styles.footer}>

@@ -2,6 +2,7 @@ import type { AxiosRequestConfig } from "axios";
 import { get, http, send, setCsrfToken, withIdempotency, type SessionPayload } from "./client";
 import { toApiError } from "./errors";
 import type {
+  AdminAccountRequest,
   AdminUser,
   AuditEntry,
   Callback,
@@ -42,6 +43,8 @@ import type {
   InvoiceTemplateList,
   InvoiceTemplatePreview,
   PreviewScenario,
+  TestPurgeResult,
+  TestPurgeStatus,
   UpdateIntegrationRequest,
 } from "./types";
 
@@ -76,6 +79,16 @@ export const authApi = {
       setCsrfToken(null);
     }
   },
+  /** Public: whether first-administrator setup is open. Returns only the boolean. */
+  setupStatus: (o?: Opts) => get<{ needsSetup: boolean }>("/auth/setup-status", cfg(o)),
+  /** Public, once: creates the first administrator. Starts no session. */
+  setup: (body: AdminAccountRequest) => send<{ user: SessionPayload["user"] }>("post", "/auth/setup", body),
+  /** Public sign-up: creates a new administrator account and starts a session. */
+  async register(body: AdminAccountRequest): Promise<SessionPayload> {
+    const r = await send<SessionPayload>("post", "/auth/register", body);
+    setCsrfToken(r.csrfToken);
+    return r;
+  },
   async me(o?: Opts): Promise<MeResponse> {
     const r = await get<MeResponse>("/me", cfg(o));
     setCsrfToken(r.csrfToken);
@@ -96,6 +109,14 @@ export const invoicesApi = {
   invoiceDocument: (id: string) => get<DocumentLink>(`/invoices/${id}/document`),
   creditNoteDocument: (id: string) => get<DocumentLink>(`/credit-notes/${id}/document`),
   regenerate: (documentId: string) => send<{ queued: true }>("post", `/documents/${documentId}/regenerate`),
+  /** Development/staging only (404 elsewhere): whether test-invoice purge is active in this environment. */
+  testPurgeEnvironment: (o?: Opts) => get<{ enabled: boolean }>("/invoices/test-purge/environment", cfg(o)),
+  /** Development/staging only (404 elsewhere): whether this invoice can be purged as test data. */
+  testPurgeStatus: (id: string, o?: Opts) => get<TestPurgeStatus>(`/invoices/${id}/test-purge`, cfg(o)),
+  /** Development/staging only: permanently deletes a database-marked test invoice and its PDFs. */
+  purgeTest: (id: string) => send<TestPurgeResult>("delete", `/invoices/${id}`),
+  /** Development/staging only: bulk-deletes eligible test invoices and their PDFs. */
+  purgeTestBulk: (ids: string[]) => send<import("./types").BulkTestPurgeResult>("post", "/invoices/test-purge/bulk", { ids }),
 };
 
 // ---- analytics ----
@@ -189,6 +210,8 @@ export const integrationsApi = {
 export const usersApi = {
   list: (o?: Opts) => get<{ items: AdminUser[] }>("/users", cfg(o)),
   create: (body: CreateUserRequest) => send<Omit<AdminUser, "lastLoginAt">>("post", "/users", body),
+  /** Adds an administrator (role fixed to ADMIN server side). Login-page and dashboard flows. */
+  createAdmin: (body: AdminAccountRequest) => send<Omit<AdminUser, "lastLoginAt">>("post", "/auth/admins", body),
   setStatus: (id: string, status: "ACTIVE" | "DISABLED") => send<void>("post", `/users/${id}/status`, { status }),
   setRole: (id: string, role: AdminUser["role"]) => send<{ changed: boolean }>("post", `/users/${id}/role`, { role }),
 };

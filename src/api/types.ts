@@ -31,6 +31,7 @@ export type PaymentStatus = "PAID" | "UNPAID";
 export interface InvoiceListItem {
   id: string;
   number: string;
+  isTest?: boolean;
   invoiceDate: string;
   issuedAt: string;
   status: InvoiceStatus;
@@ -550,6 +551,13 @@ export interface CreateUserRequest {
   password: string;
 }
 
+/** First-admin setup and "add administrator": no role field (the server assigns ADMIN). */
+export interface AdminAccountRequest {
+  email: string;
+  name: string;
+  password: string;
+}
+
 // ---- invoice templates (modules/catalog/invoice-template.service.ts, templates/template-design.ts) ----
 
 export type TemplateKey = "classic" | "modern" | "corporate" | "elegant" | "bold";
@@ -646,3 +654,18 @@ export interface TemplatePreviewResponse {
   design: { key: TemplateKey; version: 1; options: DesignOptions };
 }
 export type InvoiceTemplatePreview = TemplatePreviewResponse;
+
+// ---- test-invoice purge (development/staging only; modules/invoices/test-purge.service.ts) ----
+
+export type TestPurgeStatus = { available: true; pending: boolean } | { available: false; reason: string };
+
+export type TestPurgeResult =
+  | { status: "PURGED"; invoiceNumber: string; creditNotes: number; objectsDeleted: number; objectsAlreadyAbsent: number }
+  | { status: "ALREADY_PURGED"; invoiceNumber: string };
+
+export interface BulkTestPurgeResult {
+  purged: number;
+  alreadyPurged: number;
+  objectsDeleted: number;
+  failed: Array<{ id: string; reason: string }>;
+}

@@ -1,4 +1,4 @@
-import { Ellipsis, UserPlus } from "lucide-react";
+import { Ellipsis, ShieldPlus, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usersApi } from "../../api/endpoints";
 import { toApiError, userMessage } from "../../api/errors";
@@ -22,6 +22,7 @@ import { RoleBadge, StatusBadge } from "../../components/ui/StatusBadge";
 import { formatDate, formatDateTime, initials } from "../../lib/format";
 import { useApi } from "../../lib/use-api";
 import styles from "../pages.module.css";
+import { AddAdministratorDialog } from "./AddAdministrator";
 
 function AddUserDialog({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (u: { name: string }) => void }) {
   const [f, setF] = useState({ name: "", email: "", password: "" });
@@ -120,6 +121,7 @@ export function UsersPage() {
   const { toast } = useToast();
   const q = useApi((signal) => usersApi.list({ signal }), []);
   const [addOpen, setAddOpen] = useState(false);
+  const [addAdminOpen, setAddAdminOpen] = useState(false);
   const [created, setCreated] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const manage = can("users:manage");
@@ -131,9 +133,14 @@ export function UsersPage() {
         description="People who can sign in to Sync Billing."
         actions={
           manage && (
-            <Button icon={UserPlus} onClick={() => setAddOpen(true)}>
-              Add user
-            </Button>
+            <>
+              <Button variant="secondary" icon={ShieldPlus} onClick={() => setAddAdminOpen(true)}>
+                Add administrator
+              </Button>
+              <Button icon={UserPlus} onClick={() => setAddOpen(true)}>
+                Add user
+              </Button>
+            </>
           )
         }
       />
@@ -202,6 +209,15 @@ export function UsersPage() {
             onClose={() => setAddOpen(false)}
             onCreated={(u) => {
               toast({ tone: "success", title: `${u.name} added` });
+              setCreated(u.name);
+              q.reload();
+            }}
+          />
+          <AddAdministratorDialog
+            open={addAdminOpen}
+            onClose={() => setAddAdminOpen(false)}
+            onCreated={(u) => {
+              toast({ tone: "success", title: `${u.name} added as administrator` });
               setCreated(u.name);
               q.reload();
             }}

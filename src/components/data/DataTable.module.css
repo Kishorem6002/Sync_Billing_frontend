@@ -45,6 +45,9 @@
 }
 
 .table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   padding: 0.75rem 1.25rem;
   border-bottom: 1px solid var(--ink-200);
   background: var(--ink-50);
@@ -70,6 +73,62 @@
 
 .table tbody tr:hover td {
   background: color-mix(in srgb, var(--ink-50) 60%, transparent);
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.checkCol {
+  width: 2.75rem;
+  padding-right: 0.25rem !important;
+}
+
+.headerCheck {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast);
+}
+
+.selecting .headerCheck,
+.table thead:focus-within .headerCheck {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rowCheck {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+
+.table tbody tr:hover .rowCheck,
+.table tbody tr:focus-within .rowCheck,
+.rowSelected .rowCheck,
+.selecting .rowCheck {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .rowCheck {
+    opacity: 1;
+  }
+  .selecting .headerCheck {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.rowSelected td {
+  background: color-mix(in srgb, var(--brand-50) 65%, var(--surface));
+}
+
+.compact .table th,
+.compact .table td {
+  padding: 0.625rem 0.65rem;
 }
 
 .table .end {

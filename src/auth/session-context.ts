@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { AdminAccountRequest } from "../api/types";
 import type { ApiError } from "../api/errors";
 import type { Permission, SessionUser } from "./roles";
 
@@ -20,6 +21,8 @@ export type SessionState =
 export interface SessionActions {
   /** Resolves with the signed-in user; rejects with ApiError. */
   signIn: (email: string, password: string) => Promise<SessionUser>;
+  /** Creates a new administrator account and signs in; rejects with ApiError. */
+  register: (body: AdminAccountRequest) => Promise<SessionUser>;
   /** Revokes the session server side (best effort) and clears it locally. */
   signOut: () => Promise<void>;
   /** Re-checks the session (after "unavailable"). */

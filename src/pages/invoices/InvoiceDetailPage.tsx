@@ -1,13 +1,14 @@
 import { ArrowLeft, Ellipsis, FileText } from "lucide-react";
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { invoicesApi, usersApi } from "../../api/endpoints";
-import { toApiError, userMessage } from "../../api/errors";
+import { toApiError, userMessage, type ApiError } from "../../api/errors";
 import type { AuditEntry, InvoiceDetail } from "../../api/types";
 import { useArea } from "../../app/navigation";
 import { useCan } from "../../auth/session-context";
 import { CopyField, KeyValueList } from "../../components/data/Data";
 import { DataTable } from "../../components/data/DataTable";
+import { ConfirmDialog } from "../../components/feedback/ConfirmDialog";
 import { EmptyState } from "../../components/feedback/EmptyState";
 import { ErrorState } from "../../components/feedback/ErrorState";
 import { Skeleton, SkeletonText } from "../../components/feedback/Skeleton";
@@ -101,6 +102,11 @@ export function ActivityFeed({ items, names }: { items: AuditEntry[]; names?: Ma
   );
 }
 
+/** The server's purge refusals and storage failures are written for people; show them as-is. */
+function purgeError(e: ApiError): string {
+  return e.code === "CONFLICT" || e.code === "DEPENDENCY_UNAVAILABLE" || e.code === "FORBIDDEN" ? e.message : userMessage(e);
+}
+
 /** Invoice details (blueprint 5.11 to 5.14). Finance sees the same page without the action menu. */
 export function InvoiceDetailPage() {
   const { id = "" } = useParams();
@@ -112,10 +118,13 @@ export function InvoiceDetailPage() {
   const inv = useApi((signal) => invoicesApi.get(id, { signal }), [id]);
   const history = useApi((signal) => invoicesApi.history(id, 100, { signal }), [id]);
   const users = useApi((signal) => usersApi.list({ signal }), [], can("users:read"));
+  // Development/staging only: the endpoint answers 404 in production, which leaves the action hidden.
+  const testPurge = useApi((signal) => invoicesApi.testPurgeStatus(id, { signal }), [id], can("invoices:purge_test"));
+  const navigate = useNavigate();
   const names = users.data ? new Map(users.data.items.map((u) => [u.id, u.name])) : undefined;
 
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
-  const [dialog, setDialog] = useState<"cancel" | "credit" | null>(null);
+  const [dialog, setDialog] = useState<"cancel" | "credit" | "purge" | null>(null);
   const [regenerating, setRegenerating] = useState(false);
 
   const back = (
@@ -184,6 +193,9 @@ export function InvoiceDetailPage() {
     ...(can("credit_notes:issue") && open ? [{ id: "credit", label: "Issue credit note", onSelect: () => setDialog("credit") }] : []),
     ...(can("documents:regenerate") && d.documentStatus === "FAILED" ? [{ id: "regen", label: "Regenerate PDF", onSelect: () => void regenerate(d.id) }] : []),
     ...(can("invoices:cancel") && open ? [{ type: "separator" as const, id: "sep" }, { id: "cancel", label: "Cancel invoice", tone: "danger" as const, onSelect: () => setDialog("cancel") }] : []),
+    ...(testPurge.data?.available
+      ? [{ type: "separator" as const, id: "sep-purge" }, { id: "purge", label: "Delete test invoice", tone: "danger" as const, onSelect: () => setDialog("purge") }]
+      : []),
   ];
   const intra = d.supplyType === "INTRA_STATE";
   const canView = can("documents:download") && d.documentStatus === "GENERATED";
@@ -229,6 +241,7 @@ export function InvoiceDetailPage() {
       <div className={styles.detail}>
         <div className={styles.column}>
           <DataTable
+            compact
             caption="Line items"
             toolbar={<h2 className="type-heading">Line items</h2>}
             columns={[
@@ -458,6 +471,27 @@ export function InvoiceDetailPage() {
       )}
       {can("credit_notes:issue") && (
         <CreditNoteDialog invoice={d} open={dialog === "credit"} onClose={() => setDialog(null)} onDone={(r) => done(`Credit note ${r.creditNote.number} issued${r.replayed ? " (already issued earlier)" : ""}.`)()} />
+      )}
+      {testPurge.data?.available && (
+        <ConfirmDialog
+          open={dialog === "purge"}
+          onClose={() => setDialog(null)}
+          tone="danger"
+          title={`Delete test invoice ${d.number}?`}
+          description={
+            <>
+              This permanently deletes the invoice, its credit notes and their PDFs. It cannot be undone. The number is never issued again.
+              {testPurge.data.pending && " A previous attempt did not finish; this retries it."}
+            </>
+          }
+          confirmLabel="Delete permanently"
+          describeError={purgeError}
+          onConfirm={async () => {
+            const r = await invoicesApi.purgeTest(d.id);
+            toast({ tone: "success", title: r.status === "PURGED" ? `Test invoice ${r.invoiceNumber} deleted` : `Test invoice ${r.invoiceNumber} was already deleted` });
+            navigate(`${base}/invoices`, { replace: true });
+          }}
+        />
       )}
     </PageContainer>
   );

@@ -26,7 +26,9 @@ export type Permission =
   | "reservations:manage"
   | "catalog:manage"
   | "integrations:manage"
-  | "users:manage";
+  | "users:manage"
+  // Development/staging test-invoice purge (the endpoints are not mounted in production).
+  | "invoices:purge_test";
 
 /** Signed-in portal user as returned by POST /api/admin/auth/login, /auth/refresh and GET /me (backend AdminPrincipal). */
 export interface SessionUser {

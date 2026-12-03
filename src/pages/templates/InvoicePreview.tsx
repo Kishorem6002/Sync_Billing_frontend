@@ -66,8 +66,7 @@ export function InvoicePreview({
       style.id = "sb-canvas-editor-style";
       style.textContent = `
         header.top, [data-section] { cursor: pointer; transition: outline-color 120ms ease; }
-        header.top:hover, [data-section]:hover { outline: 2px dashed #4338ea; outline-offset: 3px; }
-        [data-sb-selected="true"] { outline: 2px solid #4338ea !important; outline-offset: 3px; }
+        header.top:hover, [data-section]:hover { outline: 1.5px dashed rgba(15, 23, 42, 0.25); outline-offset: 2px; }
       `;
       doc.head?.appendChild(style);
     }
